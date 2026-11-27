@@ -1,7 +1,65 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 
-export const prefersReducedMotion = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Motion follows the device by default: when Windows "Animation effects" (or the
+ * phone's reduce-motion setting) is off, the site goes still. Many PCs ship with it
+ * off for performance rather than need, so visitors can switch motion on or off
+ * themselves (header, menu and footer), and the choice is remembered.
+ */
+export type MotionChoice = 'on' | 'off' | null;
+const KEY = 'betara.motion';
+const EVENT = 'betara:motion';
+
+export function motionChoice(): MotionChoice {
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === 'on' || v === 'off' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+const systemReduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const prefersReducedMotion = () => {
+  const c = motionChoice();
+  return c === 'on' ? false : c === 'off' ? true : systemReduce();
+};
+
+/** Puts `still` on <html> when motion is off; the stylesheet keys every animation off it. */
+export function applyMotionClass() {
+  document.documentElement.classList.toggle('still', prefersReducedMotion());
+}
+
+export function setMotionChoice(c: MotionChoice) {
+  try {
+    if (c) localStorage.setItem(KEY, c);
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable: the choice lasts for this visit */
+  }
+  applyMotionClass();
+  window.dispatchEvent(new Event(EVENT));
+}
+
+function subscribe(cb: () => void) {
+  const mq = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const onSystem = () => {
+    applyMotionClass();
+    cb();
+  };
+  window.addEventListener(EVENT, cb);
+  mq?.addEventListener('change', onSystem);
+  return () => {
+    window.removeEventListener(EVENT, cb);
+    mq?.removeEventListener('change', onSystem);
+  };
+}
+
+/** True while the site should stay still. Components re-run their motion when it changes. */
+export function useStill() {
+  return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
+}
 
 /** True when the visitor is on a data-saving or very slow connection: skip video. */
 export function onLightData() {
@@ -151,12 +209,15 @@ export function PortraitVideo({
   const video = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
-  const allowed = useRef(true);
+  const still = useStill();
 
   useEffect(() => {
-    allowed.current = !prefersReducedMotion() && !onLightData();
     const el = wrap.current;
-    if (!el || !allowed.current || !('IntersectionObserver' in window)) return;
+    if (still) {
+      video.current?.pause();
+      setReady(false);
+    }
+    if (!el || still || onLightData() || !('IntersectionObserver' in window)) return;
     const near = new IntersectionObserver(([e]) => e.isIntersecting && setLoad(true), { rootMargin: '300px 0px' });
     const vis = new IntersectionObserver(
       ([e]) => {
@@ -173,14 +234,14 @@ export function PortraitVideo({
       near.disconnect();
       vis.disconnect();
     };
-  }, []);
+  }, [still]);
 
   const src = `/assets/video/${name}-${isSafari() ? 'iphone.mov' : 'android.webm'}`;
 
   return (
     <div ref={wrap} className={`pv ${ready ? 'pv--ready' : ''} ${className}`}>
       <img className="arch__img pv__still" src={poster} alt={alt} style={{ objectPosition: focus }} loading="lazy" decoding="async" />
-      {load && (
+      {load && !still && (
         <video
           ref={video}
           className="arch__img pv__video"

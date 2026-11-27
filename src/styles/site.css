@@ -133,23 +133,22 @@ button {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  /* No travel, zoom or blur: only calm cross-fades remain. */
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-property: opacity, color, background-color, border-color, outline-color !important;
-    transition-duration: 0.6s !important;
-  }
-  .motion [data-reveal],
-  .motion .covenant__quote .word {
-    transform: none !important;
-    filter: none !important;
-  }
+/* motion off (device setting or the visitor's choice) */
+html.still {
+  scroll-behavior: auto;
+}
+/* No travel, zoom or blur: only calm cross-fades remain. */
+html.still *,
+html.still *::before,
+html.still *::after {
+  animation: none !important;
+  transition-property: opacity, color, background-color, border-color, outline-color !important;
+  transition-duration: 0.6s !important;
+}
+html.still.motion [data-reveal],
+html.still.motion .covenant__quote .word {
+  transform: none !important;
+  filter: none !important;
 }
 
 .sr {
@@ -449,6 +448,35 @@ button {
 }
 .top__langs {
   display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* animations on/off: lit when the page is moving */
+.motionbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: var(--fs-meta);
+  border: 0;
+  border-radius: 3px;
+  background: rgb(var(--lo-rgb) / 0.07);
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+.motionbtn:hover {
+  color: rgb(var(--fg-rgb));
+}
+.motionbtn--on {
+  background: rgb(var(--fg-rgb));
+  color: var(--ground);
+}
+.motionbtn--on:hover {
+  color: var(--ground);
 }
 .top__menu {
   display: inline-grid;
@@ -2219,30 +2247,28 @@ button {
     opacity: 0.35;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .narrator__title,
-  .narrator__caption span,
-  .narrator__play[aria-busy='true'] svg {
-    animation: none;
-  }
-  .meter span {
-    transition: none;
-  }
+/* motion off (device setting or the visitor's choice) */
+html.still .narrator__title,
+html.still .narrator__caption span,
+html.still .narrator__play[aria-busy='true'] svg {
+  animation: none;
+}
+html.still .meter span {
+  transition: none;
 }
 
 /* ---------- Motion: one authored grammar ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  /* the hero: light enters the doorway */
-  .arch--hero .arch__img {
-    animation: enter 1.6s var(--ease) both;
-  }
-  .lintel__line {
-    animation: carve 1.4s var(--ease) both;
-  }
-  .lintel__line + .lintel__line {
-    animation-delay: 0.08s;
-  }
+/* motion on */
+/* the hero: light enters the doorway */
+html:not(.still) .arch--hero .arch__img {
+  animation: enter 1.6s var(--ease) both;
+}
+html:not(.still) .lintel__line {
+  animation: carve 1.4s var(--ease) both;
+}
+html:not(.still) .lintel__line + .lintel__line {
+  animation-delay: 0.08s;
 }
 @keyframes enter {
   from {
@@ -2262,16 +2288,15 @@ button {
 .bay.is-active .bay__niche .arch {
   outline-color: rgb(var(--fg-rgb));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .bay .arch__img {
-    clip-path: inset(0 0 0 0 round 100vmax 100vmax 0 0);
-    transition: clip-path 1.5s var(--ease), filter 1.5s var(--ease), transform 1.8s var(--ease);
-  }
-  .bay:not(.is-open) .arch__img {
-    clip-path: inset(46% 34% 0 34% round 100vmax 100vmax 0 0);
-    filter: brightness(0.55);
-    transform: scale(1.05);
-  }
+/* motion on */
+html:not(.still) .bay .arch__img {
+  clip-path: inset(0 0 0 0 round 100vmax 100vmax 0 0);
+  transition: clip-path 1.5s var(--ease), filter 1.5s var(--ease), transform 1.8s var(--ease);
+}
+html:not(.still) .bay:not(.is-open) .arch__img {
+  clip-path: inset(46% 34% 0 34% round 100vmax 100vmax 0 0);
+  filter: brightness(0.55);
+  transform: scale(1.05);
 }
 
 /* ---------- Motion system ---------- */
@@ -2297,13 +2322,12 @@ button {
 }
 
 /* the wide era photograph opens inside its own segmental arch */
-@media (prefers-reduced-motion: no-preference) {
-  .bay .arch--wide .arch__img {
-    clip-path: inset(0 0 0 0 round 50% 50% 0 0 / 20% 20% 0 0);
-  }
-  .bay:not(.is-open) .arch--wide .arch__img {
-    clip-path: inset(40% 30% 0 30% round 50% 50% 0 0 / 20% 20% 0 0);
-  }
+/* motion on */
+html:not(.still) .bay .arch--wide .arch__img {
+  clip-path: inset(0 0 0 0 round 50% 50% 0 0 / 20% 20% 0 0);
+}
+html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
+  clip-path: inset(40% 30% 0 30% round 50% 50% 0 0 / 20% 20% 0 0);
 }
 
 /* portrait videos cross-fade in over their still */
@@ -2543,20 +2567,19 @@ button {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .chamber {
-    height: auto;
-  }
-  .chamber__stage {
-    position: relative;
-  }
-  .chamber {
-    --p: 0.6 !important;
-  }
-  .chamber__veil::after,
-  .chamber__cue {
-    display: none;
-  }
+/* motion off (device setting or the visitor's choice) */
+html.still .chamber {
+  height: auto;
+}
+html.still .chamber__stage {
+  position: relative;
+}
+html.still .chamber {
+  --p: 0.6 !important;
+}
+html.still .chamber__veil::after,
+html.still .chamber__cue {
+  display: none;
 }
 
 /* ---------- Light in the doorway ---------- */

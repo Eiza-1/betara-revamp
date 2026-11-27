@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { prefersReducedMotion } from '../lib/motion';
+import { useStill } from '../lib/motion';
 
 /**
  * Dust drifting in the light of the doorway, after the ember field on the
@@ -8,10 +8,15 @@ import { prefersReducedMotion } from '../lib/motion';
  */
 export function Motes({ count = 34 }: { count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const still = useStill();
 
   useEffect(() => {
     const cv = ref.current;
-    if (!cv || prefersReducedMotion()) return;
+    if (!cv) return;
+    if (still) {
+      cv.getContext('2d')?.clearRect(0, 0, cv.width, cv.height);
+      return;
+    }
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
@@ -82,7 +87,7 @@ export function Motes({ count = 34 }: { count?: number }) {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [count]);
+  }, [count, still]);
 
   return <canvas ref={ref} className="motes" aria-hidden="true" />;
 }

@@ -2,7 +2,7 @@ import { ArrowUp } from 'lucide-react';
 import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { Frieze } from './Relief';
-import { LanguageSwitch } from './Header';
+import { LanguageSwitch, MotionSwitch } from './Header';
 
 const SOCIALS = [
   { name: 'Facebook', handle: '@honbetara1', url: 'https://www.facebook.com/honbetara1' },
@@ -39,6 +39,8 @@ export function Close() {
           </ul>
           <h3 className="close__sub">{pick(UI.language)}</h3>
           <LanguageSwitch />
+          <h3 className="close__sub">{pick(UI.motion)}</h3>
+          <MotionSwitch />
         </div>
       </div>
 

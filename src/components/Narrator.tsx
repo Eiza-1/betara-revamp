@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { useLang } from '../lib/lang';
+import { useStill } from '../lib/motion';
 import { UI } from '../data/ui';
 import {
   EN_VOICES,
@@ -72,7 +73,7 @@ const readVoice = (): EnVoice => {
  * Audio is routed through an analyser only after a tap (browsers require it); if the
  * Web Audio graph cannot be built, playback carries on untouched and the bars rest.
  */
-function useVoiceMeter(audio: React.RefObject<HTMLAudioElement | null>, playing: boolean) {
+function useVoiceMeter(audio: React.RefObject<HTMLAudioElement | null>, playing: boolean, still: boolean) {
   const bars = useRef<HTMLSpanElement[]>([]);
   const graph = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
   const failed = useRef(false);
@@ -99,7 +100,7 @@ function useVoiceMeter(audio: React.RefObject<HTMLAudioElement | null>, playing:
 
   useEffect(() => {
     const g = graph.current;
-    if (!playing || !g || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!playing || !g || still) {
       bars.current.forEach((b) => b && (b.style.transform = ''));
       return;
     }
@@ -126,7 +127,7 @@ function useVoiceMeter(audio: React.RefObject<HTMLAudioElement | null>, playing:
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  }, [playing, still]);
 
   return { bars, wake };
 }
@@ -172,10 +173,10 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
   /** null until checked; false while the Hausa recordings are not on the server yet */
   const [haReady, setHaReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
-  const { bars, wake } = useVoiceMeter(audio, playing);
+  const reduce = useStill();
+  const { bars, wake } = useVoiceMeter(audio, playing, reduce);
 
   const ch = WALKTHROUGH_CHAPTERS[index];
-  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chapterLabel = (i: number) =>
     pick(UI.chapterOf)
       .replace('{n}', String(i + 1))

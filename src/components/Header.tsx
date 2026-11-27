@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Headphones, Menu, X } from 'lucide-react';
+import { Headphones, Menu, Sparkles, X } from 'lucide-react';
+import { setMotionChoice, useStill } from '../lib/motion';
 import { LANGUAGES, useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { Frieze } from './Relief';
@@ -29,6 +30,39 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
           {compact ? l.short : l.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Animations on or off. Starts from the device setting (Windows "Animation effects",
+ * or reduce motion on a phone); the visitor's choice overrides it and is remembered.
+ */
+export function MotionSwitch({ compact = false }: { compact?: boolean }) {
+  const { pick } = useLang();
+  const still = useStill();
+  if (compact) {
+    return (
+      <button
+        type="button"
+        className={`motionbtn ${still ? '' : 'motionbtn--on'}`}
+        aria-pressed={!still}
+        title={pick(still ? UI.motionTurnOn : UI.motionTurnOff)}
+        onClick={() => setMotionChoice(still ? 'on' : 'off')}
+      >
+        <Sparkles size={18} aria-hidden="true" />
+        <span>{pick(UI.motion)}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="langs" role="group" aria-label={pick(UI.motion)}>
+      <button type="button" className="langs__btn" aria-pressed={!still} onClick={() => setMotionChoice('on')}>
+        {pick(UI.motionOn)}
+      </button>
+      <button type="button" className="langs__btn" aria-pressed={still} onClick={() => setMotionChoice('off')}>
+        {pick(UI.motionOff)}
+      </button>
     </div>
   );
 }
@@ -84,6 +118,7 @@ export function Header({ onListen }: { onListen: () => void }) {
 
         <div className="top__tools">
           <div className="top__langs">
+            <MotionSwitch compact />
             <LanguageSwitch compact />
           </div>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onListen}>
@@ -122,6 +157,8 @@ export function Header({ onListen }: { onListen: () => void }) {
         <div className="menu__foot">
           <p className="label">{pick(UI.language)}</p>
           <LanguageSwitch />
+          <p className="label">{pick(UI.motion)}</p>
+          <MotionSwitch />
         </div>
       </div>
     </header>

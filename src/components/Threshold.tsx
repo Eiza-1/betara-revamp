@@ -4,17 +4,21 @@ import { UI } from '../data/ui';
 import { useEffect, useRef } from 'react';
 import { Frieze, Lozenge } from './Relief';
 import { Motes } from './Motes';
-import { prefersReducedMotion } from '../lib/motion';
+import { useStill } from '../lib/motion';
 
 const YEARS = [2007, 2011, 2015, 2019, 2023];
 
 export function Threshold({ onListen }: { onListen: () => void }) {
   const { pick } = useLang();
   const portrait = useRef<HTMLImageElement>(null);
+  const still = useStill();
 
   // The portrait settles slightly deeper into the doorway as the visitor walks in.
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (still) {
+      if (portrait.current) portrait.current.style.translate = '';
+      return;
+    }
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -28,7 +32,7 @@ export function Threshold({ onListen }: { onListen: () => void }) {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [still]);
 
   return (
     <section id="top" className="threshold wall" aria-labelledby="name">

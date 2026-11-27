@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
-import { prefersReducedMotion } from '../lib/motion';
+import { useStill } from '../lib/motion';
 
 const WIDE = Array.from({ length: 31 }, (_, i) => `/assets/chamber/wide/${String(i + 1).padStart(2, '0')}.webp`);
 /** Phones get every second frame: the same walk at half the data. */
@@ -16,6 +16,7 @@ export function Chamber() {
   const { pick } = useLang();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const stillMode = useStill();
 
   useEffect(() => {
     const el = wrap.current;
@@ -24,7 +25,7 @@ export function Chamber() {
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    const still = prefersReducedMotion();
+    const still = stillMode;
     const portrait = () => window.innerWidth / window.innerHeight < 0.9;
     let set = portrait() ? LIGHT : WIDE;
     let frames: HTMLImageElement[] = [];
@@ -112,7 +113,7 @@ export function Chamber() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [stillMode]);
 
   return (
     <div ref={wrap} className="chamber">

@@ -9,15 +9,16 @@ import { Archive } from './components/Archive';
 import { Rooms } from './components/Rooms';
 import { Close } from './components/Close';
 import { Narrator } from './components/Narrator';
-import { useRevealOnScroll } from './lib/motion';
+import { useRevealOnScroll, useStill } from './lib/motion';
 
 export default function App() {
   const [listening, setListening] = useState(false);
+  const still = useStill();
   useRevealOnScroll();
 
   // Weighted, fluid scrolling on desktop pointers. Touch keeps the phone's own native scroll.
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+    if (still || !matchMedia('(pointer: fine)').matches) return;
     const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -72 } });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     let id = 0;
@@ -31,7 +32,7 @@ export default function App() {
       lenis.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
-  }, []);
+  }, [still]);
   const listen = () => setListening(true);
   return (
     <LangProvider>
