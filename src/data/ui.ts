@@ -19,11 +19,11 @@ export const UI = {
   menu: { en: 'Menu', ha: 'Jerin Shafuka', bura: 'Jerin Shafuka' },
   closeMenu: { en: 'Close menu', ha: 'Rufe jeri' },
   language: { en: 'Language', ha: 'Harshe' },
-  motion: { en: 'Motion', ha: 'Motsi' },
+  motion: { en: 'Effects', ha: 'Motsi' },
   motionOn: { en: 'On', ha: 'A kunne' },
   motionOff: { en: 'Off', ha: 'A kashe' },
-  motionTurnOn: { en: 'Turn animations on', ha: 'Kunna motsin shafi' },
-  motionTurnOff: { en: 'Turn animations off', ha: 'Kashe motsin shafi' },
+  motionTurnOn: { en: 'Turn effects on: moving portraits, the chamber walk and animations', ha: 'Kunna motsin shafi: hotuna masu motsi da sauransu' },
+  motionTurnOff: { en: 'Turn effects off for a still, lighter page', ha: 'Kashe motsin shafi don shafi mai sauƙi' },
 
   role: {
     en: 'Member, Federal House of Representatives',

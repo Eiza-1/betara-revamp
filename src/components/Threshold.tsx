@@ -3,8 +3,7 @@ import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { useEffect, useRef } from 'react';
 import { Frieze, Lozenge } from './Relief';
-import { Motes } from './Motes';
-import { useStill } from '../lib/motion';
+import { PORTRAIT_SIZES, portraitSrcSet, useStill } from '../lib/motion';
 
 const YEARS = [2007, 2011, 2015, 2019, 2023];
 
@@ -59,13 +58,14 @@ export function Threshold({ onListen }: { onListen: () => void }) {
               ref={portrait}
               className="arch__img"
               src="/assets/portraits/hero.webp"
+              srcSet={portraitSrcSet('/assets/portraits/hero.webp')}
+              sizes={PORTRAIT_SIZES}
               alt="Rt. Hon. Muktar Betara Aliyu, seated, in a sky-blue babban riga and embroidered cap"
               width={1536}
               height={2695}
               fetchPriority="high"
               decoding="async"
             />
-            <Motes />
           </div>
           </div>
           <ol className="doorway__years" aria-label={pick(UI.credMandates)}>

@@ -47,11 +47,14 @@ export function MotionSwitch({ compact = false }: { compact?: boolean }) {
         type="button"
         className={`motionbtn ${still ? '' : 'motionbtn--on'}`}
         aria-pressed={!still}
+        aria-label={pick(UI.motion)}
         title={pick(still ? UI.motionTurnOn : UI.motionTurnOff)}
         onClick={() => setMotionChoice(still ? 'on' : 'off')}
       >
         <Sparkles size={18} aria-hidden="true" />
-        <span>{pick(UI.motion)}</span>
+        <span className="motionbtn__label" aria-hidden="true">
+          {pick(UI.motion)}
+        </span>
       </button>
     );
   }
@@ -117,8 +120,8 @@ export function Header({ onListen }: { onListen: () => void }) {
         </nav>
 
         <div className="top__tools">
+          <MotionSwitch compact />
           <div className="top__langs">
-            <MotionSwitch compact />
             <LanguageSwitch compact />
           </div>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onListen}>

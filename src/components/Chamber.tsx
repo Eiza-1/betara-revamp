@@ -89,8 +89,11 @@ export function Chamber() {
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: '150% 0px' });
+    // Frames download once the visitor starts down the page, not with the first screen.
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: '10% 0px' });
     near.observe(el);
+    const firstScroll = () => load();
+    window.addEventListener('scroll', firstScroll, { passive: true, once: true });
     const onResize = () => {
       const next = portrait() ? LIGHT : WIDE;
       if (next !== set) {
@@ -108,6 +111,7 @@ export function Chamber() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     return () => {
+      window.removeEventListener('scroll', firstScroll);
       near.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);

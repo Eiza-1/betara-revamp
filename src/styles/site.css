@@ -478,6 +478,30 @@ html.still.motion .covenant__quote .word {
 .motionbtn--on:hover {
   color: var(--ground);
 }
+/* small phones: tighter header so the mark, Effects, Listen and the menu all fit */
+@media (max-width: 24.99rem) {
+  .top__inner {
+    gap: 0.75rem;
+  }
+  .top__tools {
+    gap: 0.25rem;
+  }
+  .top__tools .btn--sm {
+    padding-inline: 0.7rem;
+  }
+}
+/* on phones the switch is the icon alone, beside Listen */
+@media (max-width: 63.99rem) {
+  .motionbtn {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .motionbtn__label {
+    display: none;
+  }
+}
 .top__menu {
   display: inline-grid;
   place-items: center;
@@ -2122,7 +2146,6 @@ html.still.motion .covenant__quote .word {
 @keyframes title-in {
   from {
     opacity: 0;
-    filter: blur(6px);
     transform: translateY(0.35rem);
   }
 }
@@ -2140,7 +2163,6 @@ html.still.motion .covenant__quote .word {
 @keyframes line-in {
   from {
     opacity: 0;
-    filter: blur(4px);
   }
 }
 
@@ -2305,15 +2327,13 @@ html:not(.still) .bay:not(.is-open) .arch__img {
 .motion [data-reveal] {
   opacity: 0;
   transform: translateY(1.5rem);
-  transition: opacity 0.9s var(--ease) var(--d, 0ms), transform 1.1s var(--ease) var(--d, 0ms),
-    filter 0.9s var(--ease) var(--d, 0ms);
+  transition: opacity 0.9s var(--ease) var(--d, 0ms), transform 1.1s var(--ease) var(--d, 0ms);
 }
 .motion .niche[data-reveal],
 .motion .reveal-film[data-reveal],
 .motion .closing__niche[data-reveal],
 .motion .door[data-reveal] {
   transform: translateY(2.5rem) scale(0.97);
-  filter: blur(6px);
 }
 .motion [data-reveal].in {
   opacity: 1;
@@ -2360,8 +2380,7 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
 }
 .motion .covenant__quote .word {
   opacity: 0;
-  filter: blur(6px);
-  transition: opacity 0.9s var(--ease) var(--d), filter 1s var(--ease) var(--d);
+  transition: opacity 0.9s var(--ease) var(--d);
 }
 .motion .covenant__quote.is-in .word {
   opacity: 1;
@@ -2461,6 +2480,12 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
 
 /* ---------- Into the Chamber ---------- */
 
+@media (max-width: 47.99rem) {
+  /* a shorter walk on phones: the same film in fewer thumb-swipes */
+  html:not(.still) .chamber {
+    height: 230svh;
+  }
+}
 .chamber {
   position: relative;
   height: 320svh;
@@ -2483,8 +2508,7 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
   inset: 0;
   width: 100%;
   height: 100%;
-  /* the footage loses its colour, like everything else on the page */
-  filter: grayscale(1) contrast(1.1) brightness(0.62);
+  /* the frames are black and white in the files themselves: no per-frame filter on phones */
   transform: scale(calc(1.08 - var(--p) * 0.08));
 }
 .chamber__veil {
@@ -2516,7 +2540,6 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
   font-size: clamp(2.6rem, 8vw, 6rem);
   opacity: min(clamp(0, (var(--p) - 0.22) * 5, 1), clamp(0, (0.93 - var(--p)) * 9, 1));
   transform: translateY(calc((1 - clamp(0, (var(--p) - 0.22) * 5, 1)) * 2.5rem));
-  filter: blur(calc((1 - clamp(0, (var(--p) - 0.22) * 5, 1)) * 8px));
 }
 .chamber__lede {
   color: var(--fg-2);
@@ -2582,16 +2605,6 @@ html.still .chamber__cue {
   display: none;
 }
 
-/* ---------- Light in the doorway ---------- */
-
-.motes {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
 .arch--hero {
   position: relative;
 }

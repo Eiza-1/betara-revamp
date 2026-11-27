@@ -21,9 +21,26 @@ export function motionChoice(): MotionChoice {
 
 const systemReduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * Devices that would struggle with the full effects: data saver on, a 2G/3G
+ * connection, or a phone with very little memory or very few cores. They start with
+ * effects off (a still, fast page) and can still turn them on.
+ */
+function lowPower() {
+  const n = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
+  const c = n.connection;
+  if (c?.saveData) return true;
+  if (c?.effectiveType && /(^|-)(2g|3g)$/.test(c.effectiveType)) return true;
+  if (typeof n.deviceMemory === 'number' && n.deviceMemory <= 2) return true;
+  return typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency <= 2;
+}
+
 export const prefersReducedMotion = () => {
   const c = motionChoice();
-  return c === 'on' ? false : c === 'off' ? true : systemReduce();
+  return c === 'on' ? false : c === 'off' ? true : systemReduce() || lowPower();
 };
 
 /** Puts `still` on <html> when motion is off; the stylesheet keys every animation off it. */
@@ -60,6 +77,18 @@ function subscribe(cb: () => void) {
 export function useStill() {
   return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
 }
+
+/**
+ * Every portrait ships at full size and at 800px wide: phones take the small one,
+ * which is a quarter of the download.
+ */
+export const portraitSrcSet = (src: string, fullWidth = 1536) =>
+  `${src.replace(/\.webp$/, '-800.webp')} 800w, ${src} ${fullWidth}w`;
+/**
+ * Portraits fill up to 30rem of a desktop. On phones the 800px file is chosen even on
+ * 3x screens: it stays sharp at that size and is a quarter of the download.
+ */
+export const PORTRAIT_SIZES = '(min-width: 64rem) 30rem, (min-width: 48rem) 60vw, 260px';
 
 /** True when the visitor is on a data-saving or very slow connection: skip video. */
 export function onLightData() {
@@ -240,7 +269,16 @@ export function PortraitVideo({
 
   return (
     <div ref={wrap} className={`pv ${ready ? 'pv--ready' : ''} ${className}`}>
-      <img className="arch__img pv__still" src={poster} alt={alt} style={{ objectPosition: focus }} loading="lazy" decoding="async" />
+      <img
+        className="arch__img pv__still"
+        src={poster}
+        srcSet={portraitSrcSet(poster)}
+        sizes={PORTRAIT_SIZES}
+        alt={alt}
+        style={{ objectPosition: focus }}
+        loading="lazy"
+        decoding="async"
+      />
       {load && !still && (
         <video
           ref={video}

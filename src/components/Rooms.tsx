@@ -10,6 +10,11 @@ import { CountUp, stagger } from '../lib/motion';
 
 /** The photograph that stands for each LGA: its first project with a picture. */
 const coverOf = (i: number) => CONSTITUENCY_LGAS[i].keyProjects.find((p) => p.photo)?.photo;
+/** The doors are small: they take the 720px thumbnail of the same photograph. */
+const doorOf = (i: number) => {
+  const p = CONSTITUENCY_LGAS[i].keyProjects.find((k) => k.photo);
+  return p?.photoThumb ?? p?.photo;
+};
 
 const CATEGORY: Record<ProjectCategory, { en: string; ha: string; bura: string }> = {
   Infrastructure: { en: 'Roads & bridges', ha: 'Hanyoyi', bura: 'Laku ka Gadoji' },
@@ -110,7 +115,7 @@ export function Rooms() {
               style={stagger(i, 90)}
             >
               <span className="door__frame" aria-hidden="true">
-                {coverOf(i) && <img className="door__img" src={coverOf(i)} alt="" loading="lazy" decoding="async" />}
+                {doorOf(i) && <img className="door__img" src={doorOf(i)} alt="" loading="lazy" decoding="async" />}
               </span>
               <span className="door__name">{l.name}</span>
               <span className="door__count">
@@ -124,7 +129,7 @@ export function Rooms() {
         <div id="room" className="room" role="tabpanel" aria-labelledby={`door-${current}`} ref={roomRef} key={lga.id}>
           {coverOf(current) && (
             <div className="room__banner" aria-hidden="true">
-              <img src={coverOf(current)} alt="" decoding="async" />
+              <img src={coverOf(current)} alt="" loading="lazy" decoding="async" />
             </div>
           )}
           <div className="room__intro">
