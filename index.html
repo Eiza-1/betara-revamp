@@ -12,20 +12,20 @@
     <meta name="keywords" content="Muktar Betara Aliyu, Betara, House of Representatives, Biu, Bayo, Kwaya Kusar, Shani, Borno State, National Assembly Nigeria, Appropriations" />
     <meta name="theme-color" content="#EFEDE9" />
 
-    <link rel="canonical" href="https://betara-new.vercel.app/" id="canonical-url" />
+    <link rel="canonical" href="%VITE_SITE_URL%" id="canonical-url" />
 
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rt. Hon. Muktar Betara Aliyu, OON" />
-    <meta property="og:url" content="https://betara-new.vercel.app/" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
     <meta property="og:title" content="Rt. Hon. Muktar Betara Aliyu, OON | Official Portal" />
     <meta property="og:description" content="Five consecutive mandates, the field record, and the projects in each LGA of Biu, Bayo, Kwaya Kusar and Shani, in English, Hausa and Babur-Bura: the official portal of Rt. Hon. Muktar Betara Aliyu, OON." />
-    <meta property="og:image" content="https://betara-new.vercel.app/socials_preview.jpg" />
-    <meta property="og:image:secure_url" content="https://betara-new.vercel.app/socials_preview.jpg" />
+    <meta property="og:image" content="%VITE_SITE_URL%og-card.jpg" />
+    <meta property="og:image:secure_url" content="%VITE_SITE_URL%og-card.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1424" />
-    <meta property="og:image:height" content="752" />
-    <meta property="og:image:alt" content="Rt. Hon. Muktar Betara Aliyu, OON - Official Legislative Portal" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rt. Hon. Muktar Betara Aliyu, OON, Member of the Federal House of Representatives for Biu, Bayo, Kwaya Kusar and Shani" />
     <meta property="og:locale" content="en_NG" />
     <meta property="og:locale:alternate" content="ha_NG" />
 
@@ -33,10 +33,10 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@honbetara1" />
     <meta name="twitter:creator" content="@honbetara1" />
-    <meta name="twitter:url" content="https://betara-new.vercel.app/" />
+    <meta name="twitter:url" content="%VITE_SITE_URL%" />
     <meta name="twitter:title" content="Rt. Hon. Muktar Betara Aliyu, OON | Official Portal" />
     <meta name="twitter:description" content="Five consecutive mandates, the field record, and the projects in each LGA of Biu, Bayo, Kwaya Kusar and Shani, in English, Hausa and Babur-Bura: the official portal of Rt. Hon. Muktar Betara Aliyu, OON." />
-    <meta name="twitter:image" content="https://betara-new.vercel.app/socials_preview.jpg" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%og-card.jpg" />
     <meta name="twitter:image:alt" content="Rt. Hon. Muktar Betara Aliyu, OON" />
 
     <!-- Favicons & App Icons for all Browsers -->
@@ -58,7 +58,7 @@
       "@graph": [
         {
           "@type": "Person",
-          "@id": "https://betara-new.vercel.app/#person",
+          "@id": "%VITE_SITE_URL%#person",
           "name": "Rt. Hon. Muktar Betara Aliyu, OON",
           "honorificPrefix": "Rt. Hon.",
           "honorificSuffix": "OON",
@@ -69,8 +69,8 @@
             "alternateName": "Federal House of Representatives"
           },
           "description": "Federal legislator representing Biu, Bayo, Kwaya Kusar, and Shani Federal Constituency in Borno State, Nigeria.",
-          "url": "https://betara-new.vercel.app/",
-          "image": "https://betara-new.vercel.app/socials_preview.jpg",
+          "url": "%VITE_SITE_URL%",
+          "image": "%VITE_SITE_URL%og-card.jpg",
           "sameAs": [
             "https://www.youtube.com/@honbetara1",
             "https://www.tiktok.com/@honbetara1?_t=8ptnEP3y96z&_r=1",
@@ -81,50 +81,28 @@
         },
         {
           "@type": "WebSite",
-          "@id": "https://betara-new.vercel.app/#website",
-          "url": "https://betara-new.vercel.app/",
+          "@id": "%VITE_SITE_URL%#website",
+          "url": "%VITE_SITE_URL%",
           "name": "Rt. Hon. Muktar Betara Aliyu, OON | Official Portal",
           "description": "Official campaign and governance portal for Rt. Hon. Muktar Betara Aliyu, OON, Member of the House of Representatives representing Biu/Bayo/Kwaya Kusar/Shani Federal Constituency.",
           "inLanguage": ["en-NG", "ha-NG"],
           "publisher": {
-            "@id": "https://betara-new.vercel.app/#person"
+            "@id": "%VITE_SITE_URL%#person"
           }
         },
         {
           "@type": "ProfilePage",
-          "@id": "https://betara-new.vercel.app/#profile",
-          "url": "https://betara-new.vercel.app/",
+          "@id": "%VITE_SITE_URL%#profile",
+          "url": "%VITE_SITE_URL%",
           "name": "Rt. Hon. Muktar Betara Aliyu, OON | Official Portal",
           "mainEntity": {
-            "@id": "https://betara-new.vercel.app/#person"
+            "@id": "%VITE_SITE_URL%#person"
           }
         }
       ]
     }
     </script>
 
-    <!-- Runtime Origin Resolver for Preview & Custom Hosts -->
-    <script>
-      (function() {
-        try {
-          var origin = window.location.origin;
-          if (origin && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
-            var fullImg = origin + '/socials_preview.jpg';
-            var canonicalUrl = origin + window.location.pathname;
-            var updateMeta = function(selector, attr, val) {
-              var el = document.querySelector(selector);
-              if (el) el.setAttribute(attr, val);
-            };
-            updateMeta('meta[property="og:image"]', 'content', fullImg);
-            updateMeta('meta[property="og:image:secure_url"]', 'content', fullImg);
-            updateMeta('meta[name="twitter:image"]', 'content', fullImg);
-            updateMeta('meta[property="og:url"]', 'content', canonicalUrl);
-            updateMeta('meta[name="twitter:url"]', 'content', canonicalUrl);
-            updateMeta('#canonical-url', 'href', canonicalUrl);
-          }
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

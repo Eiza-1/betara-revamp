@@ -19,7 +19,7 @@
       ]
     },
     {
-      "source": "/socials_preview.jpg",
+      "source": "/og-card.jpg",
       "headers": [
         {
           "key": "Cache-Control",

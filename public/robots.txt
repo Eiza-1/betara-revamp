@@ -26,4 +26,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://betara-new.vercel.app/sitemap.xml
+Sitemap: https://eiza-1.github.io/betara-revamp/sitemap.xml
