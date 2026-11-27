@@ -1,0 +1,17 @@
+node_modules
+dist
+
+# narration working files: raw takes, logs and caches (the finished clips live in public/)
+scripts/.voice-cache
+scripts/__pycache__
+.venv*
+*.npy
+
+# design-tool scratch output
+.impeccable/questions
+.impeccable/review
+.impeccable/mocks
+.impeccable/hook.cache.json
+
+.DS_Store
+Thumbs.db

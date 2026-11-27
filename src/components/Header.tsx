@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { Headphones, Menu, X } from 'lucide-react';
+import { LANGUAGES, useLang } from '../lib/lang';
+import { UI } from '../data/ui';
+import { Frieze } from './Relief';
+
+const LINKS = [
+  { href: '#mandates', label: UI.navMandates },
+  { href: '#lga', label: UI.navLga },
+  { href: '#films', label: UI.navFilms },
+  { href: '#archive', label: UI.navArchive },
+  { href: '#contact', label: UI.navContact },
+];
+
+export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
+  const { lang, setLang, pick } = useLang();
+  return (
+    <div className="langs" role="group" aria-label={pick(UI.language)}>
+      {LANGUAGES.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          className="langs__btn"
+          aria-pressed={lang === l.code}
+          lang={l.htmlLang}
+          onClick={() => setLang(l.code)}
+          title={l.label}
+        >
+          {compact ? l.short : l.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Header({ onListen }: { onListen: () => void }) {
+  const { pick } = useLang();
+  const [solid, setSolid] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      // Step aside while reading downward; come back the moment the visitor scrolls up.
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 480);
+        last = y;
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <header className={`top ${solid ? 'top--solid' : ''} ${hidden && !open ? 'top--away' : ''}`}>
+      <a className="skip" href="#main">
+        {pick(UI.skip)}
+      </a>
+      <div className="top__inner">
+        <a className="mark" href="#top" aria-label="Rt. Hon. Muktar Betara Aliyu, home">
+          <span className="mark__name">Betara</span>
+          <span className="mark__sub">Rt. Hon. · OON</span>
+        </a>
+
+        <nav className="top__nav" aria-label="Sections">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href}>
+              {pick(l.label)}
+            </a>
+          ))}
+        </nav>
+
+        <div className="top__tools">
+          <div className="top__langs">
+            <LanguageSwitch compact />
+          </div>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onListen}>
+            <Headphones size={18} aria-hidden="true" />
+            <span>{pick(UI.listen)}</span>
+          </button>
+          <button
+            type="button"
+            className="top__menu"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => setOpen(true)}
+          >
+            <Menu size={22} aria-hidden="true" />
+            <span className="sr">{pick(UI.menu)}</span>
+          </button>
+        </div>
+      </div>
+      <Frieze className="top__frieze" size={16} />
+
+      <div id="menu" className={`menu ${open ? 'menu--open' : ''}`} hidden={!open}>
+        <div className="menu__head">
+          <span className="mark__name">Betara</span>
+          <button type="button" className="top__menu" onClick={() => setOpen(false)}>
+            <X size={24} aria-hidden="true" />
+            <span className="sr">{pick(UI.closeMenu)}</span>
+          </button>
+        </div>
+        <nav className="menu__nav" aria-label="Sections">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
+              {pick(l.label)}
+            </a>
+          ))}
+        </nav>
+        <div className="menu__foot">
+          <p className="label">{pick(UI.language)}</p>
+          <LanguageSwitch />
+        </div>
+      </div>
+    </header>
+  );
+}

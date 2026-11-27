@@ -1,0 +1,13 @@
+# Text files are stored with LF line endings.
+* text=auto eol=lf
+
+# Narration clips are MP3 data saved as .mp3.txt (so download managers leave them
+# alone). They must never be treated as text or their bytes would be altered.
+*.mp3.txt binary
+*.webp binary
+*.webm binary
+*.mov binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary
