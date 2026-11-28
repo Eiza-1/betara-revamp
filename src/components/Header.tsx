@@ -51,10 +51,11 @@ export function MotionSwitch({ compact = false }: { compact?: boolean }) {
         title={pick(still ? UI.motionTurnOn : UI.motionTurnOff)}
         onClick={() => setMotionChoice(still ? 'on' : 'off')}
       >
-        <Sparkles size={18} aria-hidden="true" />
+        <Sparkles className="motionbtn__spark" size={16} strokeWidth={1.75} aria-hidden="true" />
         <span className="motionbtn__label" aria-hidden="true">
           {pick(UI.motion)}
         </span>
+        <span className="motionbtn__switch" aria-hidden="true" />
       </button>
     );
   }
