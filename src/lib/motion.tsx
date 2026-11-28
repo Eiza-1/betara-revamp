@@ -22,9 +22,11 @@ export function motionChoice(): MotionChoice {
 const systemReduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Devices that would struggle with the full effects: data saver on, a 2G/3G
+ * Devices that would struggle with the full effects: data saver on, a genuine 2G
  * connection, or a phone with very little memory or very few cores. They start with
  * effects off (a still, fast page) and can still turn them on.
+ * Not "3g": browsers estimate it from round-trip time alone (270 ms and up), which
+ * ordinary Wi-Fi and 4G often cross, and good phones would lose their effects.
  */
 function lowPower() {
   const n = navigator as Navigator & {
@@ -33,7 +35,7 @@ function lowPower() {
   };
   const c = n.connection;
   if (c?.saveData) return true;
-  if (c?.effectiveType && /(^|-)(2g|3g)$/.test(c.effectiveType)) return true;
+  if (c?.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return true;
   if (typeof n.deviceMemory === 'number' && n.deviceMemory <= 2) return true;
   return typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency <= 2;
 }
