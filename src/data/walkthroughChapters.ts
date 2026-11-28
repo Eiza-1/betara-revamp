@@ -117,7 +117,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     },
     audioSrc: audio('05-era-4'),
     script: {
-      ha: "A zango na huɗu, ya zama shugaban Kwamitin Kasafin Kuɗi na Majalisar Wakilai. A ƙarƙashin jagorancinsa, kasafin kuɗin tarayya ya koma tsarin Janairu zuwa Disamba, kuma kuɗaɗen tarayya sun isa Kudancin Barno domin babban asibitin ƙwararru da kwalejojin fasaha.",
+      ha: "A zango na huɗu, ya zama shugaban Kwamitin Kasafin Kuɗi na Majalisar Wakilai. A ƙarƙashin shugabancinsa, kasafin kuɗin tarayya ya koma tsarin Janairu zuwa Disamba. Kuma kuɗaɗen tarayya sun isa Kudancin Barno, domin babban asibitin ƙwararru da kwalejojin fasaha.",
       en: "In his fourth term, he became Chairman of the House Committee on Appropriations. Under his leadership, the federal budget returned to a January to December cycle, and federal funds reached Southern Borno for a major medical centre and technical colleges.",
     },
   },
