@@ -42,7 +42,10 @@
 
   --plaster-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .19 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  color-scheme: light;
+  /* "only light": the site is designed in stone and ink, so browsers must not
+     repaint it with their own forced dark mode (Chrome's Auto Dark Mode turns the
+     stone background brown) */
+  color-scheme: only light;
 }
 
 /* Charcoal rooms: the same roles, inverted. */
