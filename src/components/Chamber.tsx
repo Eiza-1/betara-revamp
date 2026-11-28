@@ -3,87 +3,146 @@ import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { useStill } from '../lib/motion';
 
-const WIDE = Array.from({ length: 31 }, (_, i) => `/assets/chamber/wide/${String(i + 1).padStart(2, '0')}.webp`);
-/** Phones get every second frame: the same walk at half the data. */
-const LIGHT = WIDE.filter((_, i) => i % 2 === 0);
+const frameSet = (kind: 'wide' | 'tall') =>
+  Array.from({ length: 31 }, (_, i) => `/assets/chamber/${kind}/${String(i + 1).padStart(2, '0')}.webp`);
+/** Landscape screens: the full 1920px frames. */
+const WIDE = frameSet('wide');
+/**
+ * Upright phones only ever see the centre of the frame, so they get that slice,
+ * cropped and sized for a phone: all 31 frames are under 300 KB.
+ */
+const TALL = frameSet('tall');
+
+const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+/** 0 → 1 as p moves from `from` across a window of 1/rate. */
+const rise = (p: number, from: number, rate: number) => clamp((p - from) * rate);
 
 /**
  * Into the Chamber: a pinned, scroll-scrubbed walk through the House of
  * Representatives toward the Appropriations book and gavel, in black and white.
- * The visitor's scroll is the camera. It ends by opening onto the corridor of mandates.
+ * The visitor's scroll is the camera. It ends by handing straight over to the
+ * corridor of mandates.
+ *
+ * Built to stay smooth on phones: frames are decoded before they are drawn,
+ * neighbouring frames are cross-faded so the walk glides instead of stepping, and
+ * each scroll only moves the five elements that change (no page-wide restyle).
  */
 export function Chamber() {
   const { pick } = useLang();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stillMode = useStill();
+  const title = useRef<HTMLHeadingElement>(null);
+  const lede = useRef<HTMLParagraphElement>(null);
+  const place = useRef<HTMLParagraphElement>(null);
+  const cue = useRef<HTMLParagraphElement>(null);
+  const still = useStill();
 
   useEffect(() => {
     const el = wrap.current;
     const cv = canvas.current;
     if (!el || !cv) return;
-    const ctx = cv.getContext('2d');
+    const ctx = cv.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const still = stillMode;
-    const portrait = () => window.innerWidth / window.innerHeight < 0.9;
-    let set = portrait() ? LIGHT : WIDE;
+    const upright = () => window.innerWidth / window.innerHeight < 0.9;
+    let set = upright() ? TALL : WIDE;
     let frames: HTMLImageElement[] = [];
-    let current = -1;
+    let ready: boolean[] = [];
     let raf = 0;
+    let lastDrawn = '';
 
     const load = () => {
       if (frames.length) return;
-      const list = still ? [set[set.length - 1]] : set;
+      const list = still ? [set[Math.round(set.length * 0.6)]] : set;
+      // each load keeps its own lists, so a late decode from a previous set (after a
+      // rotation) can never mark a frame of the new set as ready
+      const mine = list.map(() => false);
+      ready = mine;
       frames = list.map((src, i) => {
         const img = new Image();
-        img.decoding = 'async';
         img.src = src;
-        img.onload = () => i === Math.max(0, current) && draw(current, true);
+        // decode off the scroll path, so drawing a frame never stalls a swipe
+        img
+          .decode()
+          .then(() => {
+            mine[i] = true;
+            if (ready === mine) {
+              lastDrawn = '';
+              tick();
+            }
+          })
+          .catch(() => undefined);
         return img;
       });
     };
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // phones: 1.5x is as sharp as the source frames allow, at half the pixels of 3x
+      const dpr = Math.min(window.devicePixelRatio || 1, upright() ? 1.5 : 2);
       cv.width = Math.round(cv.clientWidth * dpr);
       cv.height = Math.round(cv.clientHeight * dpr);
-      draw(current, true);
+      lastDrawn = '';
     };
 
-    const draw = (i: number, force = false) => {
-      if (!frames.length) return;
-      i = Math.max(0, Math.min(frames.length - 1, i));
-      if (i === current && !force) return;
-      // nearest loaded frame, so scrubbing never shows a blank
-      let img: HTMLImageElement | undefined;
+    const nearestReady = (i: number) => {
       for (let d = 0; d < frames.length; d++) {
-        const a = frames[i - d];
-        const b = frames[i + d];
-        if (a?.complete && a.naturalWidth) { img = a; break; }
-        if (b?.complete && b.naturalWidth) { img = b; break; }
+        if (ready[i - d]) return i - d;
+        if (ready[i + d]) return i + d;
       }
-      if (!img) return;
-      current = i;
+      return -1;
+    };
+
+    const paint = (img: HTMLImageElement, alpha: number) => {
       const sw = img.naturalWidth;
       const sh = img.naturalHeight;
       const scale = Math.max(cv.width / sw, cv.height / sh);
       const w = sw * scale;
       const h = sh * scale;
-      ctx.drawImage(img, 0, 0, sw, sh, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+    };
+
+    /** Draw the walk at position f (fractional frame index), blending the two nearest frames. */
+    const draw = (f: number) => {
+      if (!frames.length) return;
+      const a = Math.floor(f);
+      const t = f - a;
+      const ia = nearestReady(a);
+      if (ia < 0) return;
+      const ib = t > 0.02 && ready[a + 1] ? a + 1 : -1;
+      const key = `${ia}:${ib}:${ib < 0 ? 0 : Math.round(t * 24)}`;
+      if (key === lastDrawn) return; // nothing new to show
+      lastDrawn = key;
+      paint(frames[ia], 1);
+      if (ib >= 0) paint(frames[ib], Math.round(t * 24) / 24);
+      ctx.globalAlpha = 1;
     };
 
     const progress = () => {
       const r = el.getBoundingClientRect();
       const span = r.height - window.innerHeight;
-      return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
+      return span > 0 ? clamp(-r.top / span) : 1;
     };
 
     const tick = () => {
       raf = 0;
-      const p = progress();
-      el.style.setProperty('--p', p.toFixed(4));
-      draw(still ? 0 : Math.round(p * (frames.length - 1)));
+      const p = still ? 0.6 : progress();
+      draw(still ? 0 : p * (frames.length - 1));
+      // the camera eases in; the words arrive, then leave before the corridor
+      const out = clamp((0.9 - p) * 10);
+      const inT = rise(p, 0.22, 5);
+      const inL = rise(p, 0.42, 5);
+      cv.style.transform = `scale(${(1.08 - p * 0.08).toFixed(4)})`;
+      if (title.current) {
+        title.current.style.opacity = String(Math.min(inT, out));
+        title.current.style.transform = `translateY(${((1 - inT) * 2.5).toFixed(3)}rem)`;
+      }
+      if (lede.current) {
+        lede.current.style.opacity = String(Math.min(inL, out));
+        lede.current.style.transform = `translateY(${((1 - inL) * 1.5).toFixed(3)}rem)`;
+      }
+      if (place.current) place.current.style.opacity = String(clamp(1 - p * 3));
+      if (cue.current) cue.current.style.opacity = String(clamp(1 - p * 6));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -94,12 +153,13 @@ export function Chamber() {
     near.observe(el);
     const firstScroll = () => load();
     window.addEventListener('scroll', firstScroll, { passive: true, once: true });
+    if (still) load();
+
     const onResize = () => {
-      const next = portrait() ? LIGHT : WIDE;
+      const next = upright() ? TALL : WIDE;
       if (next !== set) {
         set = next;
         frames = [];
-        current = -1;
         load();
       }
       size();
@@ -117,7 +177,7 @@ export function Chamber() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, [stillMode]);
+  }, [still]);
 
   return (
     <div ref={wrap} className="chamber">
@@ -125,13 +185,17 @@ export function Chamber() {
         <canvas ref={canvas} className="chamber__film" aria-hidden="true" />
         <div className="chamber__veil" aria-hidden="true" />
         <div className="chamber__words wrap">
-          <h2 id="mandates-title" className="display chamber__title">
+          <h2 ref={title} id="mandates-title" className="display chamber__title">
             {pick(UI.corridorTitle)}
           </h2>
-          <p className="lede chamber__lede">{pick(UI.corridorIntro)}</p>
+          <p ref={lede} className="lede chamber__lede">
+            {pick(UI.corridorIntro)}
+          </p>
         </div>
-        <p className="chamber__place">{pick(UI.chamberPlace)}</p>
-        <p className="chamber__cue" aria-hidden="true">
+        <p ref={place} className="chamber__place">
+          {pick(UI.chamberPlace)}
+        </p>
+        <p ref={cue} className="chamber__cue" aria-hidden="true">
           {pick(UI.scrollCue)}
         </p>
       </div>

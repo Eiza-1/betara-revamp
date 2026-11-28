@@ -857,8 +857,22 @@ html.still.motion .covenant__quote .word {
 }
 .arch--era {
   aspect-ratio: 0.72;
-  background: radial-gradient(ellipse 90% 55% at 50% 100%, var(--charcoal-lit), transparent 75%),
-    linear-gradient(var(--charcoal), var(--charcoal-lit));
+  /* a portrait studio: soft light falls behind the head and shoulders and dies away
+     into the dark of the niche, so the figure sits in light instead of on a flat panel */
+  background: radial-gradient(ellipse 62% 46% at 50% 40%, #3b3b38 0%, #2a2a28 42%, transparent 78%),
+    radial-gradient(ellipse 95% 40% at 50% 100%, #2a2a28, transparent 70%),
+    linear-gradient(var(--charcoal-deep), var(--charcoal));
+}
+/* the figure's outer edges (arms, hands, the waist cut) fade into the niche instead of
+   ending on a hard line; head and shoulders stay crisp */
+.arch--era:not(.arch--wide) > .arch__img,
+.arch--era:not(.arch--wide) > .pv {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(180deg, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-composite: intersect;
 }
 .arch--wide {
   aspect-ratio: 1.08;
@@ -2508,23 +2522,18 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
   inset: 0;
   width: 100%;
   height: 100%;
-  /* the frames are black and white in the files themselves: no per-frame filter on phones */
-  transform: scale(calc(1.08 - var(--p) * 0.08));
+  /* the frames are black and white in the files themselves: no per-frame filter on phones.
+     Scale, opacity and position below are set per frame by Chamber.tsx, on their own layers. */
+  transform: scale(1.08);
+  will-change: transform;
 }
 .chamber__veil {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* also gives the words their contrast (no blurred text-shadow to repaint on every frame) */
   background: radial-gradient(ellipse 85% 70% at 50% 45%, transparent 35%, rgb(0 0 0 / 0.55) 100%),
-    linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, transparent 28%, transparent 60%, rgb(0 0 0 / 0.65) 100%);
-}
-/* at the end of the walk, the chamber dissolves into the stone of the corridor */
-.chamber__veil::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--stone);
-  opacity: clamp(0, (var(--p) - 0.88) * 9, 1);
+    linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, transparent 28%, transparent 48%, rgb(0 0 0 / 0.78) 100%);
 }
 .chamber__words {
   position: absolute;
@@ -2533,18 +2542,17 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
   translate: -50% 0;
   display: grid;
   gap: 1.25rem;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.6);
 }
 .chamber__title {
   max-width: 14ch;
   font-size: clamp(2.6rem, 8vw, 6rem);
-  opacity: min(clamp(0, (var(--p) - 0.22) * 5, 1), clamp(0, (0.93 - var(--p)) * 9, 1));
-  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.22) * 5, 1)) * 2.5rem));
+  opacity: 0;
+  will-change: transform, opacity;
 }
 .chamber__lede {
   color: var(--fg-2);
-  opacity: min(clamp(0, (var(--p) - 0.42) * 5, 1), clamp(0, (0.93 - var(--p)) * 9, 1));
-  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.42) * 5, 1)) * 1.5rem));
+  opacity: 0;
+  will-change: transform, opacity;
 }
 .chamber__place,
 .chamber__cue {
@@ -2559,13 +2567,13 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
 .chamber__place {
   left: var(--gutter);
   top: calc(var(--header) + 1.5rem);
-  opacity: clamp(0, 1 - var(--p) * 3, 1);
+  will-change: opacity;
 }
 .chamber__cue {
   left: 50%;
   bottom: 1.5rem;
   translate: -50% 0;
-  opacity: clamp(0, 1 - var(--p) * 6, 1);
+  will-change: opacity;
 }
 .chamber__cue::after {
   content: '';
@@ -2597,10 +2605,6 @@ html.still .chamber {
 html.still .chamber__stage {
   position: relative;
 }
-html.still .chamber {
-  --p: 0.6 !important;
-}
-html.still .chamber__veil::after,
 html.still .chamber__cue {
   display: none;
 }
