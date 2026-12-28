@@ -4,7 +4,7 @@ import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { CLOSING, COVENANT, PILLARS } from '../data/pillars';
 import { Frieze, Lozenge } from './Relief';
-import { PORTRAIT_SIZES, portraitSrcSet, stagger, useInView } from '../lib/motion';
+import { PortraitVideo, stagger, useInView } from '../lib/motion';
 
 /** A YouTube film that loads nothing from YouTube until the visitor presses play. */
 function Film({ id, title, className = '' }: { id: string; title: string; className?: string }) {
@@ -123,16 +123,11 @@ export function Films() {
           <div className="closing__niche" data-reveal>
             <div className="carved">
               <div className="arch arch--closing">
-                <img
-                  className="arch__img"
-                  src="/assets/portraits/hero.webp"
-                  srcSet={portraitSrcSet('/assets/portraits/hero.webp')}
-                  sizes={PORTRAIT_SIZES}
+                <PortraitVideo
+                  name="closing"
+                  poster="/assets/portraits/hero.webp"
                   alt="Rt. Hon. Muktar Betara Aliyu, seated, in a sky-blue babban riga and embroidered cap"
-                  loading="lazy"
-                  decoding="async"
-                  width={1536}
-                  height={2695}
+                  focus="50% 10%"
                 />
               </div>
             </div>

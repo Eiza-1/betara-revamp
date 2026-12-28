@@ -910,7 +910,8 @@ html.still.motion .covenant__quote .word {
 }
 /* the figure's outer edges (arms, hands, the waist cut) fade into the niche instead of
    ending on a hard line; head and shoulders stay crisp */
-.arch--era:not(.arch--wide) > .arch__img {
+.arch--era:not(.arch--wide) > .arch__img,
+.arch--era:not(.arch--wide) > .pv {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
     linear-gradient(180deg, #000 78%, transparent 100%);
   -webkit-mask-composite: source-in;
@@ -2413,12 +2414,11 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
 
 /* portraits: the photograph itself, drawing very slowly closer while you stand before it.
    `scale` is separate from the `transform` the doorway uses to open. */
-html:not(.still) .arch--era .arch__img,
-html:not(.still) .arch--closing .arch__img {
+html:not(.still) .arch--era > .arch__img {
   transform-origin: 50% 100%;
   animation: portrait-drift 16s ease-in-out infinite alternate;
 }
-html:not(.still) .bay:not(.is-active) .arch__img {
+html:not(.still) .bay:not(.is-active) .arch--era > .arch__img {
   animation-play-state: paused;
 }
 @keyframes portrait-drift {
@@ -2428,6 +2428,25 @@ html:not(.still) .bay:not(.is-active) .arch__img {
   to {
     scale: 1.04;
   }
+}
+
+/* moving portraits: the film fades in over its photograph */
+.pv {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.pv .arch__img {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s var(--ease), clip-path 1.5s var(--ease), filter 1.5s var(--ease), transform 1.8s var(--ease);
+}
+.pv__video,
+.pv--ready .pv__still {
+  opacity: 0;
+}
+.pv--ready .pv__video {
+  opacity: 1;
 }
 
 /* covenant: the promise is spoken word by word */

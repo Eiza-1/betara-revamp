@@ -4,7 +4,7 @@ import { UI } from '../data/ui';
 import { ERAS } from '../data/eras';
 import { Frieze } from './Relief';
 import { Chamber } from './Chamber';
-import { CountUp, PORTRAIT_SIZES, portraitSrcSet, stagger } from '../lib/motion';
+import { CountUp, PORTRAIT_SIZES, PortraitVideo, portraitSrcSet, stagger } from '../lib/motion';
 
 function assemblyName(tagline: string) {
   const [first] = tagline.split('//');
@@ -87,18 +87,22 @@ export function Corridor() {
         >
           <div className="bay__niche">
             <div className={`arch arch--era ${e.wide ? 'arch--wide' : ''}`}>
-              <img
-                className="arch__img"
-                src={e.portrait}
-                srcSet={portraitSrcSet(e.portrait, e.wide ? 1885 : 1536)}
-                sizes={e.wide ? '(min-width: 64rem) 46rem, (min-width: 48rem) 92vw, 260px' : PORTRAIT_SIZES}
-                alt={e.alt}
-                style={{ objectPosition: e.focus }}
-                loading="lazy"
-                decoding="async"
-                width={e.wide ? 1885 : 1536}
-                height={e.wide ? 1492 : 2752}
-              />
+              {e.video ? (
+                <PortraitVideo name={e.video} poster={e.portrait} alt={e.alt} focus={e.focus} />
+              ) : (
+                <img
+                  className="arch__img"
+                  src={e.portrait}
+                  srcSet={portraitSrcSet(e.portrait, e.wide ? 1885 : 1536)}
+                  sizes={e.wide ? '(min-width: 64rem) 46rem, (min-width: 48rem) 92vw, 260px' : PORTRAIT_SIZES}
+                  alt={e.alt}
+                  style={{ objectPosition: e.focus }}
+                  loading="lazy"
+                  decoding="async"
+                  width={e.wide ? 1885 : 1536}
+                  height={e.wide ? 1492 : 2752}
+                />
+              )}
             </div>
           </div>
 

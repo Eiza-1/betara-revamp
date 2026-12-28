@@ -202,3 +202,76 @@ export function CountUp({ value }: { value: string }) {
     </span>
   );
 }
+
+/** True when the visitor is saving data or on a very slow connection: keep the photograph. */
+function onLightData() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c && (c.saveData === true || /(^|-)2g$/.test(c.effectiveType ?? ''));
+}
+
+/**
+ * A moving portrait. The photograph shows first; the film downloads when it is about to
+ * be seen, starts when he comes into view, and takes over only once it is really playing.
+ * With effects off, on light data, or if the film cannot play, the photograph stays.
+ */
+export function PortraitVideo({ name, poster, alt, focus }: { name: string; poster: string; alt: string; focus?: string }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const still = useStill();
+  const film = near && !still;
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || still || onLightData() || !('IntersectionObserver' in window)) return;
+    const approach = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '300px 0px' });
+    const view = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
+    approach.observe(el);
+    view.observe(el);
+    return () => {
+      approach.disconnect();
+      view.disconnect();
+      setReady(false);
+    };
+  }, [still]);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    // a browser that refuses to autoplay keeps the photograph
+    if (seen) v.play().catch(() => undefined);
+    else v.pause();
+  }, [film, seen]);
+
+  return (
+    <div ref={wrap} className={`pv ${ready ? 'pv--ready' : ''}`}>
+      <img
+        className="arch__img pv__still"
+        src={poster}
+        srcSet={portraitSrcSet(poster)}
+        sizes={PORTRAIT_SIZES}
+        alt={alt}
+        style={{ objectPosition: focus }}
+        loading="lazy"
+        decoding="async"
+      />
+      {film && (
+        <video
+          ref={video}
+          className="arch__img pv__video"
+          src={`/assets/video/${name}.mp4`}
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setReady(true)}
+        />
+      )}
+    </div>
+  );
+}
