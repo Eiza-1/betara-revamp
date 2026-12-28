@@ -4,7 +4,7 @@ import { useLang } from '../lib/lang';
 import { UI } from '../data/ui';
 import { CLOSING, COVENANT, PILLARS } from '../data/pillars';
 import { Frieze, Lozenge } from './Relief';
-import { PortraitVideo, stagger, useInView } from '../lib/motion';
+import { PORTRAIT_SIZES, portraitSrcSet, stagger, useInView } from '../lib/motion';
 
 /** A YouTube film that loads nothing from YouTube until the visitor presses play. */
 function Film({ id, title, className = '' }: { id: string; title: string; className?: string }) {
@@ -18,6 +18,7 @@ function Film({ id, title, className = '' }: { id: string; title: string; classN
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
       ) : (
@@ -122,12 +123,16 @@ export function Films() {
           <div className="closing__niche" data-reveal>
             <div className="carved">
               <div className="arch arch--closing">
-                <PortraitVideo
-                  name="extra"
-                  poster="/assets/portraits/hero.webp"
-                  alt="Rt. Hon. Muktar Betara Aliyu at the chamber microphone"
-                  focus="50% 10%"
-                  videoFocus="50% 12%"
+                <img
+                  className="arch__img"
+                  src="/assets/portraits/hero.webp"
+                  srcSet={portraitSrcSet('/assets/portraits/hero.webp')}
+                  sizes={PORTRAIT_SIZES}
+                  alt="Rt. Hon. Muktar Betara Aliyu, seated, in a sky-blue babban riga and embroidered cap"
+                  loading="lazy"
+                  decoding="async"
+                  width={1536}
+                  height={2695}
                 />
               </div>
             </div>

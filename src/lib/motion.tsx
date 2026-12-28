@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 
 /**
  * Motion follows the device by default: when Windows "Animation effects" (or the
@@ -91,18 +91,6 @@ export const portraitSrcSet = (src: string, fullWidth = 1536) =>
  * 3x screens: it stays sharp at that size and is a quarter of the download.
  */
 export const PORTRAIT_SIZES = '(min-width: 64rem) 30rem, (min-width: 48rem) 60vw, 260px';
-
-/** True when the visitor is on a data-saving or very slow connection: skip video. */
-export function onLightData() {
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !!c && (c.saveData === true || /(^|-)2g$/.test(c.effectiveType ?? ''));
-}
-
-/** Safari plays the HEVC-with-alpha .mov; everyone else plays the VP9-with-alpha .webm. */
-export function isSafari() {
-  const ua = navigator.userAgent;
-  return /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Android|Edg\//.test(ua);
-}
 
 /**
  * Page-wide reveal: any element with [data-reveal] glides in the first time it
@@ -212,91 +200,5 @@ export function CountUp({ value }: { value: string }) {
         {m[3]}
       </span>
     </span>
-  );
-}
-
-/**
- * A transparent portrait video that only downloads when it is about to be seen,
- * plays while on screen, and cross-fades in over its still photograph.
- */
-export function PortraitVideo({
-  name,
-  poster,
-  alt,
-  focus,
-  videoFocus,
-  className = '',
-  children,
-}: {
-  name: string;
-  poster: string;
-  alt: string;
-  focus?: string;
-  videoFocus?: string;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [load, setLoad] = useState(false);
-  const [ready, setReady] = useState(false);
-  const still = useStill();
-
-  useEffect(() => {
-    const el = wrap.current;
-    if (still) {
-      video.current?.pause();
-      setReady(false);
-    }
-    if (!el || still || onLightData() || !('IntersectionObserver' in window)) return;
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && setLoad(true), { rootMargin: '300px 0px' });
-    const vis = new IntersectionObserver(
-      ([e]) => {
-        const v = video.current;
-        if (!v) return;
-        if (e.isIntersecting) v.play().catch(() => undefined);
-        else v.pause();
-      },
-      { threshold: 0.2 },
-    );
-    near.observe(el);
-    vis.observe(el);
-    return () => {
-      near.disconnect();
-      vis.disconnect();
-    };
-  }, [still]);
-
-  const src = `/assets/video/${name}-${isSafari() ? 'iphone.mov' : 'android.webm'}`;
-
-  return (
-    <div ref={wrap} className={`pv ${ready ? 'pv--ready' : ''} ${className}`}>
-      <img
-        className="arch__img pv__still"
-        src={poster}
-        srcSet={portraitSrcSet(poster)}
-        sizes={PORTRAIT_SIZES}
-        alt={alt}
-        style={{ objectPosition: focus }}
-        loading="lazy"
-        decoding="async"
-      />
-      {load && !still && (
-        <video
-          ref={video}
-          className="arch__img pv__video"
-          src={src}
-          muted
-          loop
-          playsInline
-          autoPlay
-          preload="auto"
-          aria-hidden="true"
-          style={{ objectPosition: videoFocus ?? focus }}
-          onCanPlay={() => setReady(true)}
-        />
-      )}
-      {children}
-    </div>
   );
 }

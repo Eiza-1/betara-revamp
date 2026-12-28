@@ -910,8 +910,7 @@ html.still.motion .covenant__quote .word {
 }
 /* the figure's outer edges (arms, hands, the waist cut) fade into the niche instead of
    ending on a hard line; head and shoulders stay crisp */
-.arch--era:not(.arch--wide) > .arch__img,
-.arch--era:not(.arch--wide) > .pv {
+.arch--era:not(.arch--wide) > .arch__img {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
     linear-gradient(180deg, #000 78%, transparent 100%);
   -webkit-mask-composite: source-in;
@@ -1920,6 +1919,9 @@ html.still.motion .covenant__quote .word {
   color: inherit;
   text-underline-offset: 0.2em;
 }
+.close__dev a:hover {
+  text-decoration-thickness: 2px;
+}
 .close__baseinner {
   display: flex;
   flex-wrap: wrap;
@@ -2409,28 +2411,23 @@ html:not(.still) .bay:not(.is-open) .arch--wide .arch__img {
   clip-path: inset(40% 30% 0 30% round 50% 50% 0 0 / 20% 20% 0 0);
 }
 
-/* portrait videos cross-fade in over their still */
-.pv {
-  position: relative;
-  width: 100%;
-  height: 100%;
+/* portraits: the photograph itself, drawing very slowly closer while you stand before it.
+   `scale` is separate from the `transform` the doorway uses to open. */
+html:not(.still) .arch--era .arch__img,
+html:not(.still) .arch--closing .arch__img {
+  transform-origin: 50% 100%;
+  animation: portrait-drift 16s ease-in-out infinite alternate;
 }
-.pv .arch__img {
-  position: absolute;
-  inset: 0;
+html:not(.still) .bay:not(.is-active) .arch__img {
+  animation-play-state: paused;
 }
-.pv__video,
-.pv__still {
-  transition: opacity 1.2s var(--ease), clip-path 1.5s var(--ease), filter 1.5s var(--ease), transform 1.8s var(--ease);
-}
-.pv__video {
-  opacity: 0;
-}
-.pv--ready .pv__video {
-  opacity: 1;
-}
-.pv--ready .pv__still {
-  opacity: 0;
+@keyframes portrait-drift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.04;
+  }
 }
 
 /* covenant: the promise is spoken word by word */

@@ -14,9 +14,6 @@ export interface Era {
   /** a landscape photograph that needs a wider arch */
   wide?: boolean;
   alt: string;
-  /** transparent portrait video (public/assets/video/<name>-android.webm / -iphone.mov) */
-  video?: string;
-  videoFocus?: string;
   figures: { value: string; label: L3 }[];
 }
 
@@ -27,8 +24,6 @@ export const ERAS: Era[] = [
     end: 2011,
     key: 'era1',
     portrait: '/assets/portraits/era_1.webp',
-    video: 'era_1',
-    videoFocus: '50% 12%',
     focus: '50% 38%',
     alt: 'Rt. Hon. Muktar Betara Aliyu, seated, in a grey kaftan and embroidered cap',
     figures: [
@@ -43,8 +38,6 @@ export const ERAS: Era[] = [
     end: 2015,
     key: 'era2',
     portrait: '/assets/portraits/era_2.webp',
-    video: 'era_2',
-    videoFocus: '50% 22%',
     focus: '50% 100%',
     alt: 'Rt. Hon. Muktar Betara Aliyu in a red jacket, gesturing as he directs work in the field',
     figures: [
@@ -59,8 +52,6 @@ export const ERAS: Era[] = [
     end: 2019,
     key: 'era3',
     portrait: '/assets/portraits/era_3.webp',
-    video: 'era_3',
-    videoFocus: '50% 30%',
     focus: '50% 55%',
     alt: 'Rt. Hon. Muktar Betara Aliyu speaking at a committee table',
     figures: [
