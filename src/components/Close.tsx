@@ -1,5 +1,6 @@
 import { ArrowUp } from 'lucide-react';
 import { useLang } from '../lib/lang';
+import { BUILDER, ENQUIRIES_EMAIL } from '../data/site';
 import { UI } from '../data/ui';
 import { Frieze } from './Relief';
 import { LanguageSwitch, MotionSwitch } from './Header';
@@ -50,11 +51,17 @@ export function Close() {
             © {new Date().getFullYear()} Rt. Hon. Muktar Betara Aliyu, OON. {pick(UI.rights)}
           </p>
           <p className="close__dev">
-            {pick(UI.siteEnquiries)}: <a href="mailto:contact@nuhu.live">contact@nuhu.live</a>
+            {pick(UI.otherEnquiries)}: <a href={`mailto:${ENQUIRIES_EMAIL}`}>{ENQUIRIES_EMAIL}</a>
           </p>
           <a className="textlink" href="#top">
             <ArrowUp size={16} aria-hidden="true" /> {pick(UI.backToTop)}
           </a>
+          <p className="close__dev">
+            {pick(UI.builtBy)}{' '}
+            <a href={BUILDER.url} target="_blank" rel="noopener noreferrer">
+              {BUILDER.name}
+            </a>
+          </p>
         </div>
       </div>
     </footer>

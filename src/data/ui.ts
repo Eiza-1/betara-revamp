@@ -89,7 +89,8 @@ export const UI = {
   shareWhatsapp: { en: 'Send on WhatsApp', ha: 'Tura ta WhatsApp' },
 
   closeTitle: { en: 'Follow his work', ha: 'Ku bibiyi ayyukansa' },
-  siteEnquiries: { en: 'Website enquiries', ha: 'Tambayoyi game da shafin' },
+  otherEnquiries: { en: 'Other enquiries', ha: 'Sauran tambayoyi' },
+  builtBy: { en: 'Built by', ha: 'Built by' },
   follow: { en: 'Follow', ha: 'Bi shi a' },
   rights: { en: 'All rights reserved.', ha: 'Dukkan haƙƙoƙi sun tsare.', bura: 'Hakki shan kǝ kariya.' },
   backToTop: { en: 'Back to the door', ha: 'Koma farko' },
