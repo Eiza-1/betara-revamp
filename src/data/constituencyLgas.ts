@@ -631,6 +631,3 @@ export const TOTAL_CONSTITUENCY_STATS = {
   solarStreetlights: '1,600+',
   roadKilometers: '100+ km',
 };
-
-// Aliased export for backwards compatibility
-export const KEBBI_LGAS = CONSTITUENCY_LGAS;

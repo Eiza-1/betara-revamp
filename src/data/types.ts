@@ -25,10 +25,7 @@ export type SenatorialDistrict =
   | 'Bayo Federal Division' 
   | 'Kwaya Kusar Division' 
   | 'Shani Federal Division'
-  | 'Borno South'
-  | 'Kebbi Central' 
-  | 'Kebbi North' 
-  | 'Kebbi South';
+  | 'Borno South';
 
 export interface Project {
   title: BilingualText;
