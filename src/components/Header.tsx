@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Headphones, Menu, Sparkles, X } from 'lucide-react';
 import { setMotionChoice, useStill } from '../lib/motion';
 import { LANGUAGES, useLang } from '../lib/lang';
@@ -76,6 +76,8 @@ export function Header({ onListen }: { onListen: () => void }) {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -96,9 +98,14 @@ export function Header({ onListen }: { onListen: () => void }) {
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     if (!open) return;
+    const back = opener.current;
+    closer.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      back?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   return (
@@ -130,6 +137,7 @@ export function Header({ onListen }: { onListen: () => void }) {
             <span>{pick(UI.listen)}</span>
           </button>
           <button
+            ref={opener}
             type="button"
             className="top__menu"
             aria-expanded={open}
@@ -143,10 +151,10 @@ export function Header({ onListen }: { onListen: () => void }) {
       </div>
       <Frieze className="top__frieze" size={16} />
 
-      <div id="menu" className={`menu ${open ? 'menu--open' : ''}`} hidden={!open}>
+      <div id="menu" role="dialog" aria-modal="true" aria-label={pick(UI.menu)} className={`menu ${open ? 'menu--open' : ''}`} hidden={!open}>
         <div className="menu__head">
           <span className="mark__name">Betara</span>
-          <button type="button" className="top__menu" onClick={() => setOpen(false)}>
+          <button ref={closer} type="button" className="top__menu" onClick={() => setOpen(false)}>
             <X size={24} aria-hidden="true" />
             <span className="sr">{pick(UI.closeMenu)}</span>
           </button>

@@ -40,7 +40,12 @@ function loadClip(src: string) {
         const bytes = await r.arrayBuffer();
         return bytes.byteLength ? URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })) : null;
       })
-      .catch(() => null);
+      .catch(() => null)
+      .then((url) => {
+        // a failed download is forgotten, so pressing play again really tries again
+        if (!url) cache.delete(src);
+        return url;
+      });
     cache.set(src, hit);
   }
   return hit;
@@ -173,8 +178,16 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
   /** null until checked; false while the Hausa recordings are not on the server yet */
   const [haReady, setHaReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
+  /** bumped to load the current chapter again after a failure */
+  const [attempt, setAttempt] = useState(0);
   const reduce = useStill();
   const { bars, wake } = useVoiceMeter(audio, playing, reduce);
+
+  const wantsPlay = () => playing || (loading && autoplayNext.current);
+  // Changing chapter mid-start aborts the old play() call; that is not a failure.
+  const playFailed = (e: unknown) => {
+    if (!(e instanceof DOMException && e.name === 'AbortError')) setError(true);
+  };
 
   const ch = WALKTHROUGH_CHAPTERS[index];
   const chapterLabel = (i: number) =>
@@ -220,6 +233,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
     const a = audio.current;
     if (!a) return;
     let stale = false;
+    a.pause();
     setTime(0);
     setDuration(0);
     setError(false);
@@ -232,7 +246,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
         setLoading(false);
         if (!url) return setError(true);
         a.src = url;
-        if (autoplayNext.current) a.play().catch(() => setError(true));
+        if (autoplayNext.current) a.play().catch(playFailed);
         // have the next chapter ready, so the story runs on without a pause
         const next = WALKTHROUGH_CHAPTERS[index + 1];
         if (next) loadClip(srcOf(next, spoken));
@@ -241,7 +255,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ch, spoken, enVoice, open, haReady]);
+  }, [ch, spoken, enVoice, open, haReady, attempt]);
 
   useEffect(() => {
     if (open) {
@@ -269,12 +283,17 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
     if (!a) return;
     if (a.paused) {
       wake();
-      if (!a.src) {
+      if (loading) {
         autoplayNext.current = true;
         return;
       }
+      if (error || !a.src) {
+        autoplayNext.current = true;
+        setAttempt((n) => n + 1);
+        return;
+      }
       if (follow && time === 0) scrollToChapter(index);
-      a.play().catch(() => setError(true));
+      a.play().catch(playFailed);
     } else {
       autoplayNext.current = false;
       a.pause();
@@ -305,7 +324,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
       title: ch.title[voice],
       artist: 'Rt. Hon. Muktar Betara Aliyu, OON',
       album: pick(UI.guide),
-      artwork: [{ src: '/assets/portraits/hero.webp', sizes: '800x800', type: 'image/webp' }],
+      artwork: [{ src: '/assets/portraits/hero-800.webp', sizes: '800x1404', type: 'image/webp' }],
     });
   }, [ch, voice, pick]);
 
@@ -386,7 +405,8 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
                   type="button"
                   aria-pressed={voice === v}
                   onClick={() => {
-                    autoplayNext.current = playing;
+                    autoplayNext.current = wantsPlay();
+                    if (v === 'ha' && haReady === false) setHaReady(null);
                     setVoice(v);
                   }}
                 >
@@ -404,7 +424,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
                   type="button"
                   aria-pressed={enVoice === v.id}
                   onClick={() => {
-                    autoplayNext.current = playing;
+                    autoplayNext.current = wantsPlay();
                     setEnVoice(v.id);
                   }}
                 >
@@ -440,7 +460,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
           </ol>
 
           <div className="narrator__controls">
-            <button type="button" className="iconbtn" onClick={() => goTo(index - 1, playing)} disabled={index === 0}>
+            <button type="button" className="iconbtn" onClick={() => goTo(index - 1, wantsPlay())} disabled={index === 0}>
               <SkipBack size={22} aria-hidden="true" />
               <span className="sr">{pick(UI.prev)}</span>
             </button>
@@ -448,7 +468,7 @@ export function Narrator({ open, onClose }: { open: boolean; onClose: () => void
               {playing ? <Pause size={26} aria-hidden="true" fill="currentColor" /> : <Play size={26} aria-hidden="true" fill="currentColor" />}
               <span className="sr">{playing ? pick(UI.pause) : pick(UI.play)}</span>
             </button>
-            <button type="button" className="iconbtn" onClick={() => goTo(index + 1, playing)} disabled={index === TOTAL - 1}>
+            <button type="button" className="iconbtn" onClick={() => goTo(index + 1, wantsPlay())} disabled={index === TOTAL - 1}>
               <SkipForward size={22} aria-hidden="true" />
               <span className="sr">{pick(UI.next)}</span>
             </button>

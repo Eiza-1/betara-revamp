@@ -79,8 +79,12 @@ export function Chamber() {
     const size = () => {
       // phones: 1.5x is as sharp as the source frames allow, at half the pixels of 3x
       const dpr = Math.min(window.devicePixelRatio || 1, upright() ? 1.5 : 2);
-      cv.width = Math.round(cv.clientWidth * dpr);
-      cv.height = Math.round(cv.clientHeight * dpr);
+      const w = Math.round(cv.clientWidth * dpr);
+      const h = Math.round(cv.clientHeight * dpr);
+      // a phone's address bar fires resize on every swipe; reallocating then would stutter
+      if (cv.width === w && cv.height === h) return;
+      cv.width = w;
+      cv.height = h;
       lastDrawn = '';
     };
 
@@ -158,9 +162,10 @@ export function Chamber() {
     const onResize = () => {
       const next = upright() ? TALL : WIDE;
       if (next !== set) {
+        const started = frames.length > 0;
         set = next;
         frames = [];
-        load();
+        if (started) load();
       }
       size();
       tick();

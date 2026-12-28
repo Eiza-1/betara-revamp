@@ -19,7 +19,13 @@ export default function App() {
   // Weighted, fluid scrolling on desktop pointers. Touch keeps the phone's own native scroll.
   useEffect(() => {
     if (still || !matchMedia('(pointer: fine)').matches) return;
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -72 } });
+    const lenis = new Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 0.9,
+      anchors: { offset: -72 },
+      // the menu and the photo viewer lock the page through body overflow: respect it
+      prevent: () => document.body.style.overflow === 'hidden',
+    });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     let id = 0;
     const loop = (t: number) => {

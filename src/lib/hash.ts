@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 
+/** Links get mangled when they are shared: a stray "%" must not take the page down. */
+function readHash() {
+  const raw = location.hash.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 /** Current location hash without the leading '#'. */
 export function useHash() {
-  const [hash, setHash] = useState(() => decodeURIComponent(location.hash.slice(1)));
+  const [hash, setHash] = useState(readHash);
   useEffect(() => {
-    const on = () => setHash(decodeURIComponent(location.hash.slice(1)));
+    const on = () => setHash(readHash());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
