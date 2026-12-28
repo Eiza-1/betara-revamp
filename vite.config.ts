@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * Where the site is served from. Vercel and a custom domain serve it from the root
@@ -25,17 +25,51 @@ function publicAssetsUnderBase(): Plugin {
   };
 }
 
-export default defineConfig({
-  base,
-  plugins: [publicAssetsUnderBase(), react()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (/node_modules[\/](react|react-dom|scheduler)[\/]/.test(id)) return 'vendor-react';
-          if (/node_modules[\/]lucide-react[\/]/.test(id)) return 'vendor-icons';
+/**
+ * GitHub Pages cannot send security headers, so the policy travels in the page: only
+ * the site's own files, YouTube thumbnails and the YouTube player may load. Build only,
+ * because the dev server injects inline scripts and styles.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data: https://i.ytimg.com",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  'frame-src https://www.youtube-nocookie.com',
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    ],
+  };
+}
+
+/** The live address, for a checkout with no .env: without it share previews break. */
+const SITE_URL = 'https://eiza-1.github.io/betara-revamp/';
+
+export default defineConfig(({ mode }) => {
+  if (!loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL) process.env.VITE_SITE_URL = SITE_URL;
+  return {
+    base,
+    plugins: [publicAssetsUnderBase(), contentSecurityPolicy(), react()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (/node_modules[\/](react|react-dom|scheduler)[\/]/.test(id)) return 'vendor-react';
+            if (/node_modules[\/]lucide-react[\/]/.test(id)) return 'vendor-icons';
+          },
         },
       },
     },
-  },
+  };
 });

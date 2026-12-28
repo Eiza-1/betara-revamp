@@ -15,6 +15,17 @@
     <meta name="color-scheme" content="only light" />
     <meta name="darkreader-lock" />
 
+    <!-- The first portrait is drawn by script: ask for it early so it does not wait on the bundle. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/portraits/hero.webp"
+      imagesrcset="/assets/portraits/hero-800.webp 800w, /assets/portraits/hero.webp 1536w"
+      imagesizes="(min-width: 64rem) 30rem, (min-width: 48rem) 60vw, 260px"
+      fetchpriority="high"
+    />
+
     <link rel="canonical" href="%VITE_SITE_URL%" id="canonical-url" />
 
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
@@ -76,7 +87,7 @@
           "image": "%VITE_SITE_URL%og-card.jpg",
           "sameAs": [
             "https://www.youtube.com/@honbetara1",
-            "https://www.tiktok.com/@honbetara1?_t=8ptnEP3y96z&_r=1",
+            "https://www.tiktok.com/@honbetara1",
             "https://www.instagram.com/honbetara/",
             "https://www.twitter.com/honbetara1",
             "https://www.facebook.com/honbetara1"
@@ -109,6 +120,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Rt. Hon. Muktar Betara Aliyu, OON</h1>
+      <p>Member of the House of Representatives for Biu, Bayo, Kwaya Kusar and Shani Federal Constituency, Borno State. Please turn on JavaScript to see the full portal.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
